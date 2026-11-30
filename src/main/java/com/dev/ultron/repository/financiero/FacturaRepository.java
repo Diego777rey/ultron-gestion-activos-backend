@@ -46,13 +46,13 @@ public interface FacturaRepository extends JpaRepository<Factura, Long> {
     );
 
     /**
-     * Lista facturas de una empresa filtradas por estado, incluyendo solo las que tienen venta asociada.
-     * Útil para listar facturas legales emitidas desde el punto de venta.
+     * Lista facturas de una empresa con venta asociada.
+     * Si {@code estado} es null o vacío, no filtra por estado.
      */
     @Query("""
             SELECT f FROM Factura f
             WHERE f.empresa.id_empresa = :idEmpresa
-            AND f.estado = :estado
+            AND (:estado IS NULL OR :estado = '' OR f.estado = :estado)
             AND f.venta IS NOT NULL
             AND f.fecha_emision >= :fechaDesde
             AND f.fecha_emision <= :fechaHasta
@@ -119,6 +119,7 @@ public interface FacturaRepository extends JpaRepository<Factura, Long> {
     /**
      * Busca facturas con venta asociada usando un filtro de texto.
      * Busca en: número de factura, nombre del cliente, RUC y documento.
+     * Si {@code estado} es null o vacío, no filtra por estado.
      */
     @Query("""
             SELECT f FROM Factura f
@@ -126,6 +127,7 @@ public interface FacturaRepository extends JpaRepository<Factura, Long> {
             AND f.venta IS NOT NULL
             AND f.fecha_emision >= :fechaDesde
             AND f.fecha_emision <= :fechaHasta
+            AND (:estado IS NULL OR :estado = '' OR f.estado = :estado)
             AND (
                 LOWER(f.numero_factura) LIKE LOWER(CONCAT('%', :filter, '%'))
                 OR LOWER(f.cliente_nombre) LIKE LOWER(CONCAT('%', :filter, '%'))
@@ -137,6 +139,7 @@ public interface FacturaRepository extends JpaRepository<Factura, Long> {
     Page<Factura> searchFacturasConVentaByEmpresa(
             @Param("idEmpresa") Long idEmpresa,
             @Param("filter") String filter,
+            @Param("estado") String estado,
             @Param("fechaDesde") LocalDateTime fechaDesde,
             @Param("fechaHasta") LocalDateTime fechaHasta,
             Pageable pageable
