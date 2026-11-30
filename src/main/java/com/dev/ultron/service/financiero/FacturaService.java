@@ -378,13 +378,14 @@ public class FacturaService extends GenericCrudService<Factura, Long> {
 
     /**
      * Lista facturas legales con venta asociada por empresa y estado.
-     * Útil para el listado de facturas emitidas desde el punto de venta.
+     * Si {@code estado} es null o vacío, no filtra por estado.
      */
     @Transactional(readOnly = true)
     public Page<FacturaOutput> listarFacturasConVentaPorEmpresaYEstado(
             Long idEmpresa, String estado, String fechaDesde, String fechaHasta, Pageable pageable) {
+        String estadoFiltro = (estado == null || estado.isBlank()) ? null : estado.trim();
         Page<Factura> facturas = facturaRepository.findFacturasConVentaPorEmpresaYEstado(
-                idEmpresa, estado, inicioDia(fechaDesde), finDia(fechaHasta), pageable);
+                idEmpresa, estadoFiltro, inicioDia(fechaDesde), finDia(fechaHasta), pageable);
         return facturas.map(facturaMapper::toListado);
     }
 
@@ -400,12 +401,14 @@ public class FacturaService extends GenericCrudService<Factura, Long> {
     /**
      * Busca facturas con venta asociada usando un filtro de texto.
      * Busca en número de factura, nombre del cliente, RUC y documento.
+     * Si {@code estado} es null o vacío, no filtra por estado.
      */
     @Transactional(readOnly = true)
     public Page<FacturaOutput> buscarFacturasConVentaConFiltro(
-            Long idEmpresa, String filtro, String fechaDesde, String fechaHasta, Pageable pageable) {
+            Long idEmpresa, String filtro, String estado, String fechaDesde, String fechaHasta, Pageable pageable) {
+        String estadoFiltro = (estado == null || estado.isBlank()) ? null : estado.trim();
         Page<Factura> facturas = facturaRepository.searchFacturasConVentaByEmpresa(
-                idEmpresa, filtro, inicioDia(fechaDesde), finDia(fechaHasta), pageable);
+                idEmpresa, filtro, estadoFiltro, inicioDia(fechaDesde), finDia(fechaHasta), pageable);
         return facturas.map(facturaMapper::toListado);
     }
 
