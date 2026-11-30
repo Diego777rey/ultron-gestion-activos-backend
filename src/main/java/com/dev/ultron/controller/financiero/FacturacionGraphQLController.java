@@ -157,6 +157,7 @@ public class FacturacionGraphQLController {
     public PageResponse<FacturaOutput> buscarFacturasConVenta(
             @Argument Long idEmpresa,
             @Argument String filtro,
+            @Argument String estado,
             @Argument String fechaDesde,
             @Argument String fechaHasta,
             @Argument Integer page,
@@ -166,7 +167,7 @@ public class FacturacionGraphQLController {
         Pageable pageable = PageRequest.of(p, s);
         
         Page<FacturaOutput> result = facturaService.buscarFacturasConVentaConFiltro(
-                idEmpresa, filtro, fechaDesde, fechaHasta, pageable);
+                idEmpresa, filtro, estado, fechaDesde, fechaHasta, pageable);
         
         return new PageResponse<>(result);
     }
